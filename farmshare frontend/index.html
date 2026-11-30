@@ -1,0 +1,1216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FarmShare - Rent & Trade Agricultural Equipment</title>
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            farm: {
+              50: '#f0fdf4',
+              100: '#dcfce7',
+              200: '#bbf7d0',
+              300: '#86efac',
+              400: '#4ade80',
+              500: '#22c55e',
+              600: '#16a34a',
+              700: '#15803d',
+              800: '#166534',
+              900: '#14532d',
+              950: '#052e16'
+            },
+            harvest: {
+              50: '#fffbeb',
+              100: '#fef3c7',
+              200: '#fde68a',
+              300: '#fcd34d',
+              400: '#fbbf24',
+              500: '#f59e0b',
+              600: '#d97706',
+              700: '#b45309',
+              800: '#92400e',
+              900: '#78350f'
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <!-- Canvas Confetti -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+  <!-- Custom Styles -->
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col font-sans antialiased selection:bg-farm-200 selection:text-farm-900">
+
+  <!-- Top Announcement Banner -->
+  <aside aria-label="Announcement" class="bg-gradient-to-r from-farm-900 via-farm-800 to-farm-900 text-white text-xs py-2 px-4 border-b border-farm-700/50">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2">
+        <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-harvest-500 text-farm-950 uppercase tracking-wide">Seasonal Advisory</span>
+        <span class="text-farm-100">🌾 Peak Harvest rush incoming for Wheat & Paddy. Book early to lock in 15% lower dynamic rental rates!</span>
+      </div>
+      <div class="flex items-center gap-4 text-farm-200">
+        <span class="flex items-center gap-1"><i data-lucide="shield-check" class="w-3.5 h-3.5 text-farm-400"></i> ₹5L Free Damage Escrow</span>
+        <span class="hidden sm:flex items-center gap-1"><i data-lucide="phone-call" class="w-3.5 h-3.5 text-harvest-400"></i> Toll-Free: 1800-419-FARM</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Sticky Navigation -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16 sm:h-20 gap-4">
+        
+        <!-- Logo & Brand -->
+        <div class="flex items-center gap-3 cursor-pointer" onclick="navigateToTab('marketplace')">
+          <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-gradient-to-br from-farm-600 to-farm-800 flex items-center justify-center text-white shadow-md shadow-farm-700/20">
+            <i data-lucide="tractor" class="w-6 h-6"></i>
+          </div>
+          <div>
+            <div class="flex items-center gap-1.5">
+              <span class="text-xl sm:text-2xl font-extrabold tracking-tight text-farm-900 font-heading">Farm<span class="text-harvest-600">Share</span></span>
+              <span class="px-1.5 py-0.5 text-[10px] font-bold bg-farm-100 text-farm-800 rounded-md border border-farm-200 uppercase">Pro</span>
+            </div>
+            <p class="text-[11px] text-slate-500 hidden sm:block">Rent & Trade Agricultural Machinery</p>
+          </div>
+        </div>
+
+        <!-- Navigation Tabs (Desktop) -->
+        <nav class="hidden lg:flex items-center gap-1 bg-slate-100/80 p-1.5 rounded-2xl border border-slate-200/60 text-sm font-medium">
+          <button id="nav-btn-marketplace" onclick="navigateToTab('marketplace')" class="nav-tab-btn flex items-center gap-2 px-3.5 py-2 rounded-xl transition text-farm-900 bg-white shadow-sm font-semibold">
+            <i data-lucide="store" class="w-4 h-4 text-farm-700"></i>
+            <span>Marketplace</span>
+          </button>
+          <button id="nav-btn-pricing" onclick="navigateToTab('pricing')" class="nav-tab-btn flex items-center gap-2 px-3.5 py-2 rounded-xl transition text-slate-600 hover:text-slate-900 hover:bg-white/60">
+            <i data-lucide="trending-up" class="w-4 h-4 text-harvest-600"></i>
+            <span>Dynamic Pricing</span>
+          </button>
+          <button id="nav-btn-condition" onclick="navigateToTab('condition')" class="nav-tab-btn flex items-center gap-2 px-3.5 py-2 rounded-xl transition text-slate-600 hover:text-slate-900 hover:bg-white/60">
+            <i data-lucide="scan" class="w-4 h-4 text-emerald-600"></i>
+            <span>AI Condition Check</span>
+          </button>
+          <button id="nav-btn-matchmaker" onclick="navigateToTab('matchmaker')" class="nav-tab-btn flex items-center gap-2 px-3.5 py-2 rounded-xl transition text-slate-600 hover:text-slate-900 hover:bg-white/60">
+            <i data-lucide="sparkles" class="w-4 h-4 text-blue-600"></i>
+            <span>Smart Matchmaker</span>
+          </button>
+        </nav>
+
+        <!-- Right Side Header Actions -->
+        <div class="flex items-center gap-2.5 sm:gap-3">
+          <!-- Location Pill -->
+          <button onclick="toggleLocationModal()" class="hidden md:flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-100 hover:bg-slate-200/70 border border-slate-200 text-xs font-semibold text-slate-700 transition">
+            <i data-lucide="map-pin" class="w-3.5 h-3.5 text-farm-700"></i>
+            <span id="header-location-label">Karnal, HR (&lt;25 km)</span>
+            <i data-lucide="chevron-down" class="w-3 h-3 text-slate-400"></i>
+          </button>
+
+          <!-- Post Equipment CTA -->
+          <button onclick="navigateToTab('post-equipment')" class="flex items-center gap-1.5 px-3.5 sm:px-4 py-2 rounded-xl bg-gradient-to-r from-farm-700 to-farm-800 hover:from-farm-800 hover:to-farm-900 text-white text-xs sm:text-sm font-semibold shadow-md shadow-farm-800/15 transition active:scale-95">
+            <i data-lucide="plus-circle" class="w-4 h-4"></i>
+            <span>List Equipment</span>
+          </button>
+
+          <!-- Bookings Cart Drawer Trigger -->
+          <button onclick="openBookingDrawer()" class="relative p-2 rounded-xl bg-slate-100 hover:bg-slate-200/80 border border-slate-200 text-slate-700 transition">
+            <i data-lucide="calendar-check" class="w-5 h-5"></i>
+            <span id="booking-badge-count" class="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-harvest-500 text-white font-bold text-[10px] flex items-center justify-center ring-2 ring-white">0</span>
+          </button>
+
+          <!-- Mobile Hamburger Toggle -->
+          <button onclick="toggleMobileMenu()" class="lg:hidden p-2 rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200">
+            <i data-lucide="menu" class="w-5 h-5"></i>
+          </button>
+        </div>
+
+      </div>
+
+      <!-- Mobile Dropdown Navigation Menu -->
+      <div id="mobile-nav-menu" class="hidden lg:hidden py-3 border-t border-slate-200 space-y-1">
+        <button onclick="navigateToTab('marketplace')" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-left text-sm font-semibold text-slate-700 hover:bg-farm-50 hover:text-farm-800">
+          <i data-lucide="store" class="w-4 h-4 text-farm-700"></i> Browse Marketplace
+        </button>
+        <button onclick="navigateToTab('pricing')" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-left text-sm font-semibold text-slate-700 hover:bg-harvest-50 hover:text-harvest-800">
+          <i data-lucide="trending-up" class="w-4 h-4 text-harvest-600"></i> Dynamic Pricing Engine
+        </button>
+        <button onclick="navigateToTab('condition')" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-left text-sm font-semibold text-slate-700 hover:bg-emerald-50 hover:text-emerald-800">
+          <i data-lucide="scan" class="w-4 h-4 text-emerald-600"></i> AI Image Condition Verification
+        </button>
+        <button onclick="navigateToTab('matchmaker')" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-left text-sm font-semibold text-slate-700 hover:bg-blue-50 hover:text-blue-800">
+          <i data-lucide="sparkles" class="w-4 h-4 text-blue-600"></i> Smart Equipment Matchmaker
+        </button>
+        <button onclick="navigateToTab('post-equipment')" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-left text-sm font-semibold text-farm-800 bg-farm-50">
+          <i data-lucide="plus-circle" class="w-4 h-4 text-farm-700"></i> + Post Machinery for Rent or Sale
+        </button>
+      </div>
+
+    </div>
+  </header>
+
+  <!-- Dynamic Views Container -->
+  <main class="flex-1 pb-16">
+
+    <!-- ========================================== -->
+    <!-- VIEW 1: MARKETPLACE & CATALOG              -->
+    <!-- ========================================== -->
+    <section id="view-marketplace" class="view-panel block">
+      
+      <!-- Hero Banner -->
+      <div class="relative bg-gradient-to-b from-farm-900 via-farm-800 to-farm-900 text-white overflow-hidden py-10 sm:py-16">
+        <div class="absolute inset-0 opacity-10 bg-farm-grid"></div>
+        <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="max-w-3xl">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-farm-700/60 border border-farm-500/40 text-farm-200 text-xs font-semibold mb-4 backdrop-blur-sm">
+              <i data-lucide="check-circle" class="w-3.5 h-3.5 text-farm-300"></i> Verified Farmer Machinery Exchange
+            </div>
+            <h1 class="text-3xl sm:text-5xl font-black tracking-tight leading-tight mb-4 font-heading">
+              Rent or Buy Machinery <br class="hidden sm:inline"/>
+              <span class="text-transparent bg-clip-text bg-gradient-to-r from-harvest-400 via-harvest-300 to-farm-300">Directly from Nearby Farmers</span>
+            </h1>
+            <p class="text-farm-100 text-base sm:text-lg mb-8 leading-relaxed max-w-2xl">
+              Eliminate massive machinery capital costs. Access verified tractors, harvesters, and implements with dynamic seasonal pricing and AI-verified health records.
+            </p>
+
+            <!-- Search & Filter Card -->
+            <div class="bg-white p-2.5 sm:p-3 rounded-2xl shadow-2xl border border-slate-200/80 flex flex-col md:flex-row gap-2.5 items-stretch text-slate-800">
+              <div class="flex-1 flex items-center gap-2.5 px-3 py-2 bg-slate-50 rounded-xl border border-slate-200/80">
+                <i data-lucide="search" class="w-5 h-5 text-slate-400"></i>
+                <input id="search-input" type="text" placeholder="Search tractors, combine harvesters, rotavators..." class="w-full bg-transparent border-none text-sm font-medium focus:outline-none placeholder-slate-400">
+              </div>
+
+              <div class="flex items-center gap-2">
+                <select id="filter-category" onchange="applyFilters()" class="px-3.5 py-2.5 bg-slate-50 rounded-xl border border-slate-200/80 text-xs sm:text-sm font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-farm-600">
+                  <option value="all">All Categories</option>
+                  <option value="tractors">Tractors (40-60+ HP)</option>
+                  <option value="harvesters">Combine Harvesters</option>
+                  <option value="tillers">Tillers & Rotavators</option>
+                  <option value="seeders">Seeders & Drills</option>
+                  <option value="sprayers">Drones & Sprayers</option>
+                </select>
+
+                <select id="filter-type" onchange="applyFilters()" class="px-3.5 py-2.5 bg-slate-50 rounded-xl border border-slate-200/80 text-xs sm:text-sm font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-farm-600">
+                  <option value="all">Rent & Sale</option>
+                  <option value="rent">For Rent Only</option>
+                  <option value="sale">For Sale Only</option>
+                </select>
+
+                <button onclick="applyFilters()" class="px-5 py-2.5 rounded-xl bg-farm-700 hover:bg-farm-800 text-white font-bold text-sm shadow-md transition flex items-center justify-center gap-1.5 shrink-0">
+                  <i data-lucide="sliders-horizontal" class="w-4 h-4"></i>
+                  <span>Filter</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Key Quick Stats -->
+            <div class="grid grid-cols-3 gap-4 pt-8 text-farm-100 border-t border-farm-700/40 mt-8">
+              <div>
+                <div class="text-xl sm:text-2xl font-black text-white">1,480+</div>
+                <div class="text-[11px] sm:text-xs text-farm-300">Verified Implements</div>
+              </div>
+              <div>
+                <div class="text-xl sm:text-2xl font-black text-harvest-400">₹1.8 Cr+</div>
+                <div class="text-[11px] sm:text-xs text-farm-300">Saved by Farmers</div>
+              </div>
+              <div>
+                <div class="text-xl sm:text-2xl font-black text-white">99.4%</div>
+                <div class="text-[11px] sm:text-xs text-farm-300">On-Time Field Handover</div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+      <!-- Catalog Controls & Cards -->
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        
+        <!-- Filter Pills & Sorting Bar -->
+        <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 pb-6 border-b border-slate-200">
+          <div class="flex flex-wrap items-center gap-2" id="quick-category-pills">
+            <button onclick="setCategoryPill('all')" class="cat-pill active px-3.5 py-1.5 rounded-full text-xs font-bold border transition bg-farm-800 text-white border-farm-800">All</button>
+            <button onclick="setCategoryPill('tractors')" class="cat-pill px-3.5 py-1.5 rounded-full text-xs font-semibold border border-slate-200 bg-white text-slate-700 hover:bg-slate-100 transition">🚜 Tractors</button>
+            <button onclick="setCategoryPill('harvesters')" class="cat-pill px-3.5 py-1.5 rounded-full text-xs font-semibold border border-slate-200 bg-white text-slate-700 hover:bg-slate-100 transition">🌾 Harvesters</button>
+            <button onclick="setCategoryPill('tillers')" class="cat-pill px-3.5 py-1.5 rounded-full text-xs font-semibold border border-slate-200 bg-white text-slate-700 hover:bg-slate-100 transition">⚙️ Tillers & Rotavators</button>
+            <button onclick="setCategoryPill('seeders')" class="cat-pill px-3.5 py-1.5 rounded-full text-xs font-semibold border border-slate-200 bg-white text-slate-700 hover:bg-slate-100 transition">🌱 Seed Drills</button>
+            <button onclick="setCategoryPill('sprayers')" class="cat-pill px-3.5 py-1.5 rounded-full text-xs font-semibold border border-slate-200 bg-white text-slate-700 hover:bg-slate-100 transition">🚁 Drones & Sprayers</button>
+          </div>
+
+          <div class="flex items-center gap-3 w-full md:w-auto justify-between md:justify-end">
+            <!-- Verified Only Toggle -->
+            <label class="flex items-center gap-2 cursor-pointer text-xs font-semibold text-slate-700">
+              <input type="checkbox" id="verified-only-checkbox" onchange="applyFilters()" class="rounded text-farm-700 focus:ring-farm-600 w-4 h-4" checked>
+              <span>Verified Only</span>
+            </label>
+
+            <!-- Sort By -->
+            <select id="sort-select" onchange="applyFilters()" class="text-xs font-semibold bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-slate-700 focus:outline-none">
+              <option value="recommended">Sort: Recommended</option>
+              <option value="price-low">Price: Low to High</option>
+              <option value="price-high">Price: High to Low</option>
+              <option value="distance">Nearest Distance</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Equipment Listing Grid -->
+        <div id="equipment-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 pt-6">
+          <!-- Injected via JavaScript from data.js -->
+        </div>
+
+        <!-- Empty State -->
+        <div id="no-results-msg" class="hidden text-center py-16">
+          <div class="w-16 h-16 mx-auto mb-4 rounded-full bg-slate-100 flex items-center justify-center text-slate-400">
+            <i data-lucide="package-x" class="w-8 h-8"></i>
+          </div>
+          <h3 class="text-lg font-bold text-slate-800 mb-1">No equipment found matching criteria</h3>
+          <p class="text-sm text-slate-500 mb-4">Try clearing some filters or searching with broader keywords.</p>
+          <button onclick="resetFilters()" class="px-4 py-2 rounded-xl bg-farm-700 text-white text-xs font-bold hover:bg-farm-800">Reset All Filters</button>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- VIEW 2: DYNAMIC RENTAL PRICING ENGINE      -->
+    <!-- ========================================== -->
+    <section id="view-pricing" class="view-panel hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
+      
+      <!-- Section Header -->
+      <div class="mb-8">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-harvest-100 border border-harvest-300 text-harvest-800 text-xs font-bold mb-3">
+          <i data-lucide="trending-up" class="w-3.5 h-3.5 text-harvest-600"></i> Core Feature: Algorithmic Pricing
+        </div>
+        <h2 class="text-2xl sm:text-4xl font-extrabold text-slate-900 tracking-tight font-heading">
+          Dynamic Rental Pricing Engine
+        </h2>
+        <p class="text-slate-600 text-sm sm:text-base mt-2 max-w-3xl">
+          Fair, transparent agricultural equipment pricing driven by real-time harvest demand cycles, multi-day tiered discounts, and verified machine condition ratings.
+        </p>
+      </div>
+
+      <!-- Pricing Sandbox Grid -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        
+        <!-- Left: Interactive Controls (7 cols) -->
+        <div class="lg:col-span-7 bg-white p-6 sm:p-8 rounded-2xl border border-slate-200/90 shadow-sm space-y-6">
+          
+          <h3 class="text-base font-bold text-slate-900 flex items-center gap-2 pb-3 border-b border-slate-100">
+            <i data-lucide="sliders" class="w-5 h-5 text-farm-700"></i>
+            <span>Configure Rental Parameters</span>
+          </h3>
+
+          <!-- Equipment Selector -->
+          <div>
+            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">Select Machine for Rate Simulation</label>
+            <select id="pricing-equipment-select" onchange="updateDynamicPricing()" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm font-semibold text-slate-800 focus:ring-2 focus:ring-farm-600 focus:outline-none">
+              <!-- Populated by JS -->
+            </select>
+          </div>
+
+          <!-- Season Demand Selector -->
+          <div>
+            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">
+              Agricultural Season / Regional Demand Factor
+            </label>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <label class="cursor-pointer border-2 border-slate-200 rounded-xl p-3 flex items-start gap-3 transition hover:border-farm-500 has-[:checked]:border-harvest-500 has-[:checked]:bg-harvest-50/50">
+                <input type="radio" name="season-radio" value="peak" onchange="updateDynamicPricing()" class="mt-1 text-harvest-600">
+                <div>
+                  <div class="text-xs font-bold text-slate-900 flex items-center gap-1.5">
+                    <span>🌾 Peak Harvest Rush</span>
+                    <span class="text-[10px] px-1.5 py-0.5 rounded bg-red-100 text-red-700 font-bold">+30%</span>
+                  </div>
+                  <p class="text-[11px] text-slate-500 mt-0.5">Highest demand during wheat/rice combine harvesting.</p>
+                </div>
+              </label>
+
+              <label class="cursor-pointer border-2 border-slate-200 rounded-xl p-3 flex items-start gap-3 transition hover:border-farm-500 has-[:checked]:border-farm-600 has-[:checked]:bg-farm-50/50">
+                <input type="radio" name="season-radio" value="sowing" onchange="updateDynamicPricing()" class="mt-1 text-farm-600">
+                <div>
+                  <div class="text-xs font-bold text-slate-900 flex items-center gap-1.5">
+                    <span>🌱 Sowing & Tillage</span>
+                    <span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 font-bold">+15%</span>
+                  </div>
+                  <p class="text-[11px] text-slate-500 mt-0.5">Soil preparation, rotary tilling, and seed drilling season.</p>
+                </div>
+              </label>
+
+              <label class="cursor-pointer border-2 border-slate-200 rounded-xl p-3 flex items-start gap-3 transition hover:border-farm-500 has-[:checked]:border-farm-600 has-[:checked]:bg-farm-50/50">
+                <input type="radio" name="season-radio" value="standard" onchange="updateDynamicPricing()" class="mt-1 text-farm-600" checked>
+                <div>
+                  <div class="text-xs font-bold text-slate-900 flex items-center gap-1.5">
+                    <span>⚖️ Mid-Season Standard</span>
+                    <span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 font-bold">Standard</span>
+                  </div>
+                  <p class="text-[11px] text-slate-500 mt-0.5">Regular crop maintenance, intercultural spraying & weeding.</p>
+                </div>
+              </label>
+
+              <label class="cursor-pointer border-2 border-slate-200 rounded-xl p-3 flex items-start gap-3 transition hover:border-farm-500 has-[:checked]:border-blue-500 has-[:checked]:bg-blue-50/50">
+                <input type="radio" name="season-radio" value="monsoon" onchange="updateDynamicPricing()" class="mt-1 text-blue-600">
+                <div>
+                  <div class="text-xs font-bold text-slate-900 flex items-center gap-1.5">
+                    <span>🌧️ Off-Season / Monsoon</span>
+                    <span class="text-[10px] px-1.5 py-0.5 rounded bg-blue-100 text-blue-800 font-bold">-15% Off</span>
+                  </div>
+                  <p class="text-[11px] text-slate-500 mt-0.5">Field rest period. Special discounted rates to boost utilization.</p>
+                </div>
+              </label>
+            </div>
+          </div>
+
+          <!-- Duration Slider -->
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <label class="text-xs font-bold text-slate-700 uppercase tracking-wider">Rental Duration</label>
+              <span class="text-sm font-extrabold text-farm-800 bg-farm-100 px-3 py-1 rounded-full" id="pricing-days-label">7 Days (20% Discount)</span>
+            </div>
+            <input id="pricing-days-slider" type="range" min="1" max="45" value="7" oninput="updateDynamicPricing()" class="w-full h-2.5 bg-slate-200 rounded-lg appearance-none cursor-pointer">
+            <div class="flex justify-between text-[11px] text-slate-400 mt-1 font-semibold">
+              <span>1 Day (0%)</span>
+              <span>3 Days (10% off)</span>
+              <span>7 Days (20% off)</span>
+              <span>15 Days (28% off)</span>
+              <span>30+ Days (35% off)</span>
+            </div>
+          </div>
+
+          <!-- Addons Toggles -->
+          <div class="pt-4 border-t border-slate-100 space-y-3">
+            <label class="text-xs font-bold text-slate-700 uppercase tracking-wider block">Operational Add-ons & Services</label>
+            
+            <label class="flex items-center justify-between p-3 rounded-xl border border-slate-200 bg-slate-50 cursor-pointer hover:bg-slate-100/70 transition">
+              <div class="flex items-center gap-3">
+                <input type="checkbox" id="pricing-operator-addon" onchange="updateDynamicPricing()" class="w-4 h-4 rounded text-farm-700 focus:ring-farm-600">
+                <div>
+                  <span class="text-xs font-bold text-slate-900 block">Include Certified Tractor / Harvester Operator</span>
+                  <span class="text-[11px] text-slate-500">Experienced driver handles all field operations (₹650 / day)</span>
+                </div>
+              </div>
+              <span class="text-xs font-bold text-slate-800">+₹650/d</span>
+            </label>
+
+            <label class="flex items-center justify-between p-3 rounded-xl border border-slate-200 bg-slate-50 cursor-pointer hover:bg-slate-100/70 transition">
+              <div class="flex items-center gap-3">
+                <input type="checkbox" id="pricing-insurance-addon" onchange="updateDynamicPricing()" class="w-4 h-4 rounded text-farm-700 focus:ring-farm-600" checked>
+                <div>
+                  <span class="text-xs font-bold text-slate-900 block">FarmShare Machinery Shield Protection</span>
+                  <span class="text-[11px] text-slate-500">Zero liability on accidental breakdown, tire punctures & gear wear</span>
+                </div>
+              </div>
+              <span class="text-xs font-bold text-slate-800">+₹220/d</span>
+            </label>
+
+            <label class="flex items-center justify-between p-3 rounded-xl border border-slate-200 bg-slate-50 cursor-pointer hover:bg-slate-100/70 transition">
+              <div class="flex items-center gap-3">
+                <input type="checkbox" id="pricing-delivery-addon" onchange="updateDynamicPricing()" class="w-4 h-4 rounded text-farm-700 focus:ring-farm-600" checked>
+                <div>
+                  <span class="text-xs font-bold text-slate-900 block">Doorstep Farm Delivery & Pickup</span>
+                  <span class="text-[11px] text-slate-500">Flat transport to your farm boundary within 15 km</span>
+                </div>
+              </div>
+              <span class="text-xs font-bold text-slate-800">+₹420</span>
+            </label>
+          </div>
+
+          <!-- Dynamic Rate Interactive Chart -->
+          <div class="pt-4 border-t border-slate-100">
+            <div class="flex items-center justify-between mb-2">
+              <h4 class="text-xs font-bold text-slate-800 uppercase tracking-wider">Dynamic Rate Curve vs Duration</h4>
+              <span class="text-[11px] text-farm-700 font-semibold">Lower daily rate with longer bookings</span>
+            </div>
+            <div class="h-56 w-full relative">
+              <canvas id="pricingChart"></canvas>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Right: Real-time Invoice Breakdown (5 cols) -->
+        <div class="lg:col-span-5 space-y-6">
+          
+          <div class="bg-gradient-to-br from-farm-950 via-farm-900 to-farm-950 text-white p-6 sm:p-7 rounded-2xl shadow-xl border border-farm-700/50 relative overflow-hidden">
+            <div class="absolute -right-8 -top-8 w-32 h-32 bg-harvest-500/10 rounded-full blur-2xl"></div>
+
+            <div class="flex items-center justify-between pb-4 border-b border-farm-800/80">
+              <div>
+                <span class="text-[10px] font-bold uppercase tracking-widest text-farm-300">Live Invoice Summary</span>
+                <h4 id="calc-equipment-title" class="text-lg font-extrabold text-white">John Deere 5050D</h4>
+              </div>
+              <span id="calc-season-badge" class="px-2.5 py-1 rounded-md text-[11px] font-bold bg-farm-800 text-farm-200 border border-farm-700">Standard Season</span>
+            </div>
+
+            <!-- Itemized Table -->
+            <div class="py-4 space-y-2.5 text-xs text-farm-100">
+              <div class="flex justify-between">
+                <span class="text-slate-300">Base Daily Rate</span>
+                <span id="calc-base-rate" class="font-bold text-white">₹2,400 / day</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-slate-300">Seasonal Adjustment</span>
+                <span id="calc-season-adj" class="font-bold text-white">0% (₹0)</span>
+              </div>
+              <div class="flex justify-between text-emerald-400">
+                <span class="flex items-center gap-1">Duration Discount <i data-lucide="sparkles" class="w-3 h-3"></i></span>
+                <span id="calc-duration-discount" class="font-bold">-20% (-₹3,360)</span>
+              </div>
+              <div class="flex justify-between pt-2 border-t border-farm-800/70">
+                <span class="text-slate-300">Effective Machine Rent (<span id="calc-days-count">7</span> days)</span>
+                <span id="calc-net-rent" class="font-bold text-white">₹13,440</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-slate-300">Operator & Add-ons</span>
+                <span id="calc-addons-total" class="font-bold text-white">₹1,960</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-slate-300">Doorstep Delivery</span>
+                <span id="calc-delivery-fee" class="font-bold text-white">₹420</span>
+              </div>
+              <div class="flex justify-between pt-2 border-t border-farm-800/70 text-slate-300">
+                <span class="flex items-center gap-1">Refundable Escrow Deposit <i data-lucide="info" class="w-3 h-3 text-farm-400"></i></span>
+                <span id="calc-deposit" class="font-bold text-farm-300">₹2,688</span>
+              </div>
+            </div>
+
+            <!-- Total Price Display -->
+            <div class="pt-4 border-t border-farm-700 flex items-end justify-between">
+              <div>
+                <span class="text-[11px] text-slate-300 block">Total Payable (incl. GST)</span>
+                <div id="calc-grand-total" class="text-3xl font-black text-harvest-400">₹15,820</div>
+              </div>
+              <div class="text-right">
+                <span class="text-[10px] text-emerald-400 font-bold block" id="calc-savings-label">You save ₹3,360</span>
+                <span class="text-xs text-farm-200 font-semibold" id="calc-daily-effective">₹2,260 / day effective</span>
+              </div>
+            </div>
+
+            <!-- Action Button -->
+            <button onclick="bookCalculatedEquipment()" class="w-full mt-6 py-3 rounded-xl bg-gradient-to-r from-harvest-500 to-harvest-600 hover:from-harvest-600 hover:to-harvest-700 text-slate-950 font-bold text-sm shadow-lg shadow-harvest-600/30 transition active:scale-95 flex items-center justify-center gap-2">
+              <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+              <span>Book with Current Rates</span>
+            </button>
+          </div>
+
+          <!-- Owner Revenue Estimator Card -->
+          <div class="bg-white p-6 rounded-2xl border border-slate-200/90 shadow-sm">
+            <div class="flex items-center gap-2 mb-3">
+              <div class="w-7 h-7 rounded-lg bg-farm-100 flex items-center justify-center text-farm-700 font-bold text-xs">₹</div>
+              <h4 class="text-sm font-bold text-slate-900">Equipment Owner Earnings Calculator</h4>
+            </div>
+            <p class="text-xs text-slate-600 mb-4">
+              Have idle tractors or implements? Calculate how much passive rental income you can generate per harvest season:
+            </p>
+            <div class="space-y-3 text-xs">
+              <div class="flex justify-between items-center">
+                <span class="text-slate-600">Rental Utilization (Days / Month):</span>
+                <input id="owner-days-input" type="number" min="1" max="28" value="12" oninput="updateOwnerEarnings()" class="w-16 px-2 py-1 text-center font-bold bg-slate-100 border border-slate-200 rounded-lg">
+              </div>
+              <div class="flex justify-between pt-2 border-t border-slate-100">
+                <span class="text-slate-600">Monthly Net Income:</span>
+                <span id="owner-monthly-net" class="font-extrabold text-farm-700 text-sm">₹24,624</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-slate-600">Projected 8-Month Season:</span>
+                <span id="owner-annual-net" class="font-black text-slate-900 text-sm">₹1,96,992</span>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- ========================================== -->
+    <!-- VIEW 3: AI IMAGE CONDITION VERIFICATION    -->
+    <!-- ========================================== -->
+    <section id="view-condition" class="view-panel hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
+      
+      <!-- Section Header -->
+      <div class="mb-8">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-100 border border-emerald-300 text-emerald-800 text-xs font-bold mb-3">
+          <i data-lucide="scan" class="w-3.5 h-3.5 text-emerald-600"></i> Core Feature: Computer Vision AI
+        </div>
+        <h2 class="text-2xl sm:text-4xl font-extrabold text-slate-900 tracking-tight font-heading">
+          AI Image Condition Verification Studio
+        </h2>
+        <p class="text-slate-600 text-sm sm:text-base mt-2 max-w-3xl">
+          Instantly inspect machinery health before renting or buying. Our computer-vision models scan tire tread wear, hydraulic cylinder seals, chassis rust, and structural integrity to issue verified certificates.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        
+        <!-- Left: Upload & Interactive Visual Scanner (7 cols) -->
+        <div class="lg:col-span-7 bg-white p-6 sm:p-8 rounded-2xl border border-slate-200/90 shadow-sm space-y-6">
+          
+          <!-- Presets & Upload Controls -->
+          <div>
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <label class="text-xs font-bold text-slate-700 uppercase tracking-wider">Select Sample Machinery or Upload Photo</label>
+              <div class="flex items-center gap-1.5">
+                <button onclick="loadSampleScan('tractor')" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 transition">Sample Tractor</button>
+                <button onclick="loadSampleScan('harvester')" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 transition">Sample Harvester</button>
+                <button onclick="loadSampleScan('rotavator')" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 transition">Sample Rotavator</button>
+              </div>
+            </div>
+
+            <!-- Upload Area -->
+            <div id="dropzone-area" class="border-2 border-dashed border-slate-300 hover:border-farm-600 rounded-2xl p-6 text-center cursor-pointer transition bg-slate-50 hover:bg-farm-50/40 relative">
+              <input type="file" id="image-upload-input" accept="image/*" class="absolute inset-0 opacity-0 cursor-pointer w-full h-full" onchange="handleImageUpload(event)">
+              <div class="flex flex-col items-center justify-center gap-2">
+                <div class="w-12 h-12 rounded-full bg-farm-100 text-farm-700 flex items-center justify-center">
+                  <i data-lucide="upload-cloud" class="w-6 h-6"></i>
+                </div>
+                <div>
+                  <p class="text-xs sm:text-sm font-bold text-slate-800">Drop equipment photo here, or <span class="text-farm-700 underline">browse files</span></p>
+                  <p class="text-[11px] text-slate-400 mt-0.5">Supports JPG, PNG, WEBP from phone camera or gallery</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Scanner Display Container -->
+          <div class="relative rounded-2xl overflow-hidden bg-slate-900 border border-slate-800 shadow-inner aspect-video sm:aspect-[16/10] flex items-center justify-center">
+            
+            <!-- Equipment Image -->
+            <img id="scanner-image" src="https://images.unsplash.com/photo-1592982537447-7440770cbfc9?auto=format&fit=crop&w=1000&q=80" alt="Inspected Machinery" class="w-full h-full object-cover">
+
+            <!-- Scanning Laser Line (Animated) -->
+            <div id="scanner-laser" class="laser-scanner-line hidden"></div>
+
+            <!-- Interactive Pins / Bounding Tags -->
+            <div id="scanner-tags-container" class="absolute inset-0 pointer-events-auto">
+              <!-- Rendered dynamically -->
+            </div>
+
+            <!-- Scan In-Progress Overlay -->
+            <div id="scanner-progress-overlay" class="hidden absolute inset-0 bg-slate-950/75 backdrop-blur-sm flex flex-col items-center justify-center p-6 text-center text-white z-30">
+              <div class="w-16 h-16 relative flex items-center justify-center mb-4">
+                <div class="absolute inset-0 rounded-full border-4 border-farm-500/30 border-t-farm-400 animate-spin"></div>
+                <i data-lucide="cpu" class="w-7 h-7 text-farm-300"></i>
+              </div>
+              <h4 class="text-base font-extrabold text-white mb-1">Analyzing Equipment Health</h4>
+              <p id="scanner-progress-msg" class="text-xs text-farm-200 mb-4 max-w-sm">Initializing neural vision model...</p>
+              <div class="w-64 h-2 bg-slate-800 rounded-full overflow-hidden">
+                <div id="scanner-progress-bar" class="h-full bg-gradient-to-r from-farm-500 to-harvest-400 w-1/4 transition-all duration-300"></div>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- Trigger AI Scan Button -->
+          <div class="flex items-center justify-between pt-2">
+            <span class="text-xs text-slate-500 flex items-center gap-1.5">
+              <i data-lucide="shield-alert" class="w-4 h-4 text-emerald-600"></i>
+              Anti-Tamper Machine Learning Verification
+            </span>
+            <button onclick="runVerificationScan()" id="run-scan-btn" class="px-5 py-2.5 rounded-xl bg-farm-700 hover:bg-farm-800 text-white font-bold text-xs sm:text-sm shadow-md transition flex items-center gap-2">
+              <i data-lucide="play" class="w-4 h-4"></i>
+              <span>Run AI Condition Scan</span>
+            </button>
+          </div>
+
+        </div>
+
+        <!-- Right: Verification Report & Certificate Card (5 cols) -->
+        <div class="lg:col-span-5 space-y-6">
+          
+          <div class="bg-white p-6 sm:p-7 rounded-2xl border border-slate-200/90 shadow-sm space-y-5">
+            
+            <div class="flex items-center justify-between pb-4 border-b border-slate-100">
+              <div>
+                <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Inspection Status</span>
+                <h4 id="report-machinery-name" class="text-base font-black text-slate-900">John Deere 5050D Tractor</h4>
+              </div>
+              <div id="report-grade-badge" class="px-3 py-1.5 rounded-xl text-center badge-verified font-black text-sm">
+                Grade A+
+              </div>
+            </div>
+
+            <!-- Health Score Ring / Meters -->
+            <div class="bg-slate-50 p-4 rounded-xl border border-slate-100">
+              <div class="flex items-center justify-between mb-3">
+                <span class="text-xs font-bold text-slate-700">Overall Condition Index</span>
+                <span id="report-overall-score" class="text-xl font-black text-farm-800">95 / 100</span>
+              </div>
+              
+              <!-- Metric Bars -->
+              <div class="space-y-2.5 text-xs">
+                <div>
+                  <div class="flex justify-between text-slate-600 mb-1">
+                    <span>Tire & Ground Contact Tread</span>
+                    <span id="metric-tires-val" class="font-bold text-slate-800">92%</span>
+                  </div>
+                  <div class="h-1.5 w-full bg-slate-200 rounded-full overflow-hidden">
+                    <div id="metric-tires-bar" class="h-full bg-farm-600 rounded-full" style="width: 92%"></div>
+                  </div>
+                </div>
+
+                <div>
+                  <div class="flex justify-between text-slate-600 mb-1">
+                    <span>Hydraulic Pressure & Seals</span>
+                    <span id="metric-hydraulics-val" class="font-bold text-slate-800">98%</span>
+                  </div>
+                  <div class="h-1.5 w-full bg-slate-200 rounded-full overflow-hidden">
+                    <div id="metric-hydraulics-bar" class="h-full bg-farm-600 rounded-full" style="width: 98%"></div>
+                  </div>
+                </div>
+
+                <div>
+                  <div class="flex justify-between text-slate-600 mb-1">
+                    <span>Engine Compression & Mechanical</span>
+                    <span id="metric-engine-val" class="font-bold text-slate-800">96%</span>
+                  </div>
+                  <div class="h-1.5 w-full bg-slate-200 rounded-full overflow-hidden">
+                    <div id="metric-engine-bar" class="h-full bg-farm-600 rounded-full" style="width: 96%"></div>
+                  </div>
+                </div>
+
+                <div>
+                  <div class="flex justify-between text-slate-600 mb-1">
+                    <span>Structural Frame & Chassis</span>
+                    <span id="metric-chassis-val" class="font-bold text-slate-800">94%</span>
+                  </div>
+                  <div class="h-1.5 w-full bg-slate-200 rounded-full overflow-hidden">
+                    <div id="metric-chassis-bar" class="h-full bg-farm-600 rounded-full" style="width: 94%"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- AI Inspection Summary Text -->
+            <div>
+              <span class="text-xs font-bold text-slate-700 uppercase tracking-wider block mb-1.5">AI Diagnostic Summary</span>
+              <p id="report-summary-text" class="text-xs text-slate-600 leading-relaxed bg-farm-50/60 p-3 rounded-xl border border-farm-100">
+                Engine compression optimal, tire treads at 92% depth. No hydraulic leaks observed at main pump seals. Ready for high-load field duty.
+              </p>
+            </div>
+
+            <!-- Certificate Details -->
+            <div class="pt-2 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500">
+              <div>
+                <span>Certificate ID: </span>
+                <span id="report-cert-id" class="font-mono font-bold text-slate-800">FSC-948210</span>
+              </div>
+              <div id="report-timestamp">Verified Oct 2026</div>
+            </div>
+
+            <!-- View Certificate Modal CTA -->
+            <button onclick="openCertificateModal()" class="w-full py-3 rounded-xl border border-farm-700 text-farm-800 hover:bg-farm-50 font-bold text-xs sm:text-sm transition flex items-center justify-center gap-2">
+              <i data-lucide="award" class="w-4 h-4 text-farm-700"></i>
+              <span>View Official FarmShare Certificate</span>
+            </button>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- ========================================== -->
+    <!-- VIEW 4: SMART MATCHMAKING & RECOMMENDER    -->
+    <!-- ========================================== -->
+    <section id="view-matchmaker" class="view-panel hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
+      
+      <!-- Section Header -->
+      <div class="mb-8">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-100 border border-blue-300 text-blue-800 text-xs font-bold mb-3">
+          <i data-lucide="sparkles" class="w-3.5 h-3.5 text-blue-600"></i> Core Feature: Smart Agronomy Pairing
+        </div>
+        <h2 class="text-2xl sm:text-4xl font-extrabold text-slate-900 tracking-tight font-heading">
+          Smart Equipment Matchmaking & Recommendation
+        </h2>
+        <p class="text-slate-600 text-sm sm:text-base mt-2 max-w-3xl">
+          Don't waste money on mismatched implements. Input your farm size, soil type, and upcoming crop cycle — our matching engine finds the highest-yielding machinery with exact horsepower compatibility.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        
+        <!-- Left: Farmer Profile Form (5 cols) -->
+        <div class="lg:col-span-5 bg-white p-6 sm:p-7 rounded-2xl border border-slate-200/90 shadow-sm space-y-5">
+          <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2 pb-3 border-b border-slate-100">
+            <i data-lucide="user-check" class="w-4 h-4 text-blue-600"></i>
+            <span>Your Farm & Operation Profile</span>
+          </h3>
+
+          <!-- Farm Acreage Slider -->
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <label class="text-xs font-bold text-slate-700 uppercase tracking-wider">Total Farm Land</label>
+              <span id="match-acres-label" class="text-xs font-extrabold text-blue-700 bg-blue-50 px-2.5 py-1 rounded-full">12 Acres (Medium)</span>
+            </div>
+            <input id="match-acres-slider" type="range" min="1" max="100" value="12" oninput="updateMatchmakerForm()" class="w-full h-2.5 bg-slate-200 rounded-lg appearance-none cursor-pointer">
+            <div class="flex justify-between text-[10px] text-slate-400 mt-1 font-semibold">
+              <span>1 Acre (Small)</span>
+              <span>15 Acres</span>
+              <span>40 Acres</span>
+              <span>100+ Acres (Commercial)</span>
+            </div>
+          </div>
+
+          <!-- Soil Type Selector -->
+          <div>
+            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">Soil Type</label>
+            <div class="grid grid-cols-2 gap-2 text-xs">
+              <label class="cursor-pointer border border-slate-200 rounded-xl p-2.5 flex items-center gap-2 hover:border-blue-400 has-[:checked]:border-blue-600 has-[:checked]:bg-blue-50/60 font-semibold text-slate-800">
+                <input type="radio" name="match-soil" value="clay" onchange="runMatchmaker()" checked class="text-blue-600">
+                <span>Heavy Clay / Black</span>
+              </label>
+              <label class="cursor-pointer border border-slate-200 rounded-xl p-2.5 flex items-center gap-2 hover:border-blue-400 has-[:checked]:border-blue-600 has-[:checked]:bg-blue-50/60 font-semibold text-slate-800">
+                <input type="radio" name="match-soil" value="loam" onchange="runMatchmaker()" class="text-blue-600">
+                <span>Fertile Loamy</span>
+              </label>
+              <label class="cursor-pointer border border-slate-200 rounded-xl p-2.5 flex items-center gap-2 hover:border-blue-400 has-[:checked]:border-blue-600 has-[:checked]:bg-blue-50/60 font-semibold text-slate-800">
+                <input type="radio" name="match-soil" value="alluvial" onchange="runMatchmaker()" class="text-blue-600">
+                <span>Alluvial Riverbed</span>
+              </label>
+              <label class="cursor-pointer border border-slate-200 rounded-xl p-2.5 flex items-center gap-2 hover:border-blue-400 has-[:checked]:border-blue-600 has-[:checked]:bg-blue-50/60 font-semibold text-slate-800">
+                <input type="radio" name="match-soil" value="sandy" onchange="runMatchmaker()" class="text-blue-600">
+                <span>Sandy / Light Soil</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Crop Type Selector -->
+          <div>
+            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">Primary Crop Cycle</label>
+            <select id="match-crop-select" onchange="runMatchmaker()" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm font-semibold text-slate-800 focus:ring-2 focus:ring-blue-600 focus:outline-none">
+              <option value="wheat">Wheat (Rabi Grain)</option>
+              <option value="paddy">Paddy / Rice (Kharif Wetland)</option>
+              <option value="cotton">Cotton (Black Soil Cash Crop)</option>
+              <option value="sugarcane">Sugarcane (Deep Root Heavy Feeder)</option>
+              <option value="maize">Maize / Corn</option>
+              <option value="vegetables">Vegetables / Horticulture</option>
+            </select>
+          </div>
+
+          <!-- Existing Tractor Setup -->
+          <div>
+            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">Your Current Tractor Setup</label>
+            <select id="match-setup-select" onchange="runMatchmaker()" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm font-semibold text-slate-800 focus:ring-2 focus:ring-blue-600 focus:outline-none">
+              <option value="own_tractor_45">I own a 45-50 HP Tractor (Need Implements)</option>
+              <option value="own_tractor_55">I own a 55+ HP Heavy Tractor (Need Implements)</option>
+              <option value="need_full_setup">I need complete Tractor + Machine package</option>
+            </select>
+          </div>
+
+          <!-- Run Match Action -->
+          <button onclick="runMatchmaker()" class="w-full py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs sm:text-sm shadow-md transition flex items-center justify-center gap-2">
+            <i data-lucide="sparkles" class="w-4 h-4"></i>
+            <span>Calculate Equipment Match</span>
+          </button>
+
+        </div>
+
+        <!-- Right: Recommended Equipment Ranked Cards (7 cols) -->
+        <div class="lg:col-span-7 space-y-4">
+          <div class="flex items-center justify-between pb-2">
+            <h3 class="text-sm font-bold text-slate-900 flex items-center gap-1.5">
+              <span>Top AI Matches for Your Farm</span>
+              <span id="match-results-count" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-blue-100 text-blue-800">5 Found</span>
+            </h3>
+            <span class="text-[11px] text-slate-500">Sorted by Compatibility %</span>
+          </div>
+
+          <!-- Dynamic Match Results List -->
+          <div id="matchmaker-results-list" class="space-y-4">
+            <!-- Populated dynamically by matchmaker.js -->
+          </div>
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- ========================================== -->
+    <!-- VIEW 5: POST EQUIPMENT (RENT / SELL)       -->
+    <!-- ========================================== -->
+    <section id="view-post-equipment" class="view-panel hidden max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
+      
+      <div class="bg-white p-6 sm:p-10 rounded-3xl border border-slate-200/90 shadow-sm space-y-8">
+        
+        <div>
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-farm-100 border border-farm-300 text-farm-800 text-xs font-bold mb-3">
+            <i data-lucide="plus-circle" class="w-3.5 h-3.5 text-farm-700"></i> Farmer Listing Portal
+          </div>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight font-heading">
+            List Your Machinery for Rent or Sale
+          </h2>
+          <p class="text-slate-600 text-xs sm:text-sm mt-1">
+            Turn your idle tractors and implements into steady income. Our algorithm suggests optimal rental rates and connects you with verified nearby farmers.
+          </p>
+        </div>
+
+        <form id="post-equipment-form" onsubmit="handlePostEquipmentSubmit(event)" class="space-y-6">
+          
+          <!-- Category & Listing Intent -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">Equipment Category *</label>
+              <select id="post-category" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-slate-800 focus:ring-2 focus:ring-farm-600 focus:outline-none">
+                <option value="tractors">Tractor</option>
+                <option value="harvesters">Combine Harvester</option>
+                <option value="tillers">Rotavator / Cultivator / Plough</option>
+                <option value="seeders">Seed Drill / Planter</option>
+                <option value="sprayers">Drone / Boom Sprayer</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">Listing Type *</label>
+              <select id="post-type" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-slate-800 focus:ring-2 focus:ring-farm-600 focus:outline-none">
+                <option value="both">Both (Rent & For Sale)</option>
+                <option value="rent">Rent Only</option>
+                <option value="sale">Sale Only</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Machine Name & Make -->
+          <div>
+            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">Equipment Title & Model *</label>
+            <input id="post-title" type="text" required placeholder="e.g., Sonalika DI 745 III Sikander 50HP" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm font-medium text-slate-800 focus:ring-2 focus:ring-farm-600 focus:outline-none">
+          </div>
+
+          <!-- Specs Grid -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div>
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">Horsepower (HP)</label>
+              <input id="post-hp" type="number" min="15" max="150" value="50" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold text-slate-800">
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">Model Year</label>
+              <input id="post-year" type="number" min="2010" max="2026" value="2023" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold text-slate-800">
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">Hours Meter</label>
+              <input id="post-hours" type="number" min="0" value="420" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold text-slate-800">
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">Fuel / Power</label>
+              <select id="post-fuel" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-2 py-2 text-xs font-bold text-slate-800">
+                <option value="Diesel">Diesel</option>
+                <option value="Battery/Electric">Electric/Battery</option>
+                <option value="PTO Implement">PTO Powered</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Pricing Grid -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">Base Daily Rental Rate (₹) *</label>
+              <div class="relative">
+                <span class="absolute left-3.5 top-2.5 text-slate-400 font-bold text-sm">₹</span>
+                <input id="post-rent-price" type="number" required value="2200" class="w-full bg-slate-50 border border-slate-200 rounded-xl pl-8 pr-4 py-2.5 text-sm font-bold text-slate-800">
+              </div>
+              <span class="text-[11px] text-farm-700 mt-1 block">💡 Suggested market average: ₹2,100 - ₹2,500/day</span>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">Outright Sale Price (₹ if selling)</label>
+              <div class="relative">
+                <span class="absolute left-3.5 top-2.5 text-slate-400 font-bold text-sm">₹</span>
+                <input id="post-sale-price" type="number" value="650000" class="w-full bg-slate-50 border border-slate-200 rounded-xl pl-8 pr-4 py-2.5 text-sm font-bold text-slate-800">
+              </div>
+            </div>
+          </div>
+
+          <!-- Location & Owner Info -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
+            <div>
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">Village / Town *</label>
+              <input id="post-village" type="text" required placeholder="e.g., Nilokheri" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-medium text-slate-800">
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">District / State *</label>
+              <input id="post-district" type="text" required value="Karnal, Haryana" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-medium text-slate-800">
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">Farmer Contact Phone *</label>
+              <input id="post-phone" type="tel" required value="+91 98123 45678" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-medium text-slate-800">
+            </div>
+          </div>
+
+          <!-- Photo Upload with AI Verification Notice -->
+          <div class="p-4 rounded-2xl bg-emerald-50/70 border border-emerald-200">
+            <div class="flex items-start gap-3">
+              <i data-lucide="shield-check" class="w-5 h-5 text-emerald-700 shrink-0 mt-0.5"></i>
+              <div>
+                <h4 class="text-xs font-bold text-emerald-900">Automatic AI Condition Verification Enabled</h4>
+                <p class="text-[11px] text-emerald-700 mt-0.5">
+                  Your listing will automatically receive a Grade A digital verification seal upon publish. You can re-scan anytime in the Condition Studio.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Submit Button -->
+          <div class="flex items-center justify-end gap-3 pt-4 border-t border-slate-100">
+            <button type="button" onclick="navigateToTab('marketplace')" class="px-5 py-2.5 rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-50 font-bold text-xs sm:text-sm">
+              Cancel
+            </button>
+            <button type="submit" class="px-7 py-2.5 rounded-xl bg-farm-700 hover:bg-farm-800 text-white font-bold text-xs sm:text-sm shadow-md transition flex items-center gap-2">
+              <i data-lucide="check" class="w-4 h-4"></i>
+              <span>Publish Machinery Listing</span>
+            </button>
+          </div>
+
+        </form>
+
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- ========================================== -->
+  <!-- MODAL 1: BOOKING & CHECKOUT DRAWER         -->
+  <!-- ========================================== -->
+  <div id="booking-drawer-backdrop" class="fixed inset-0 bg-slate-950/60 backdrop-blur-sm z-50 hidden transition-opacity" onclick="closeBookingDrawer()"></div>
+  <aside aria-label="Rental Checkout" id="booking-drawer" class="fixed top-0 right-0 h-full w-full max-w-md bg-white shadow-2xl z-50 transform translate-x-full transition-transform duration-300 ease-in-out flex flex-col">
+    
+    <!-- Drawer Header -->
+    <div class="p-5 border-b border-slate-100 flex items-center justify-between bg-slate-50">
+      <div class="flex items-center gap-2">
+        <i data-lucide="calendar-check" class="w-5 h-5 text-farm-700"></i>
+        <h3 class="font-bold text-slate-900 text-base font-heading">Equipment Rental Booking</h3>
+      </div>
+      <button onclick="closeBookingDrawer()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-200/50">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+    </div>
+
+    <!-- Drawer Content -->
+    <div class="flex-1 overflow-y-auto p-5 space-y-5" id="drawer-content">
+      
+      <!-- Selected Item Card -->
+      <div class="flex gap-3.5 p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 items-center">
+        <img id="drawer-item-img" src="" alt="Equipment" class="w-16 h-16 rounded-xl object-cover">
+        <div class="flex-1 min-w-0">
+          <span id="drawer-item-grade" class="px-2 py-0.5 rounded text-[10px] font-bold bg-farm-100 text-farm-800">Grade A+</span>
+          <h4 id="drawer-item-title" class="text-xs font-bold text-slate-900 truncate mt-1">John Deere 5050D</h4>
+          <span id="drawer-item-price" class="text-xs font-black text-farm-700">₹2,400 / day</span>
+        </div>
+      </div>
+
+      <!-- Date Selection -->
+      <div class="space-y-3">
+        <label class="text-xs font-bold text-slate-700 uppercase tracking-wider block">Rental Schedule</label>
+        <div class="grid grid-cols-2 gap-2 text-xs">
+          <div>
+            <span class="text-slate-500 text-[11px] block mb-1">Start Date</span>
+            <input type="date" id="booking-start-date" onchange="recalculateDrawerPricing()" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2 text-xs font-semibold text-slate-800">
+          </div>
+          <div>
+            <span class="text-slate-500 text-[11px] block mb-1">End Date</span>
+            <input type="date" id="booking-end-date" onchange="recalculateDrawerPricing()" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2 text-xs font-semibold text-slate-800">
+          </div>
+        </div>
+      </div>
+
+      <!-- Addons Checklist -->
+      <div class="space-y-2 text-xs">
+        <label class="text-xs font-bold text-slate-700 uppercase tracking-wider block">Included Protections</label>
+        <div class="p-2.5 rounded-xl border border-slate-200 bg-slate-50 flex items-center justify-between">
+          <span class="text-slate-700">Machinery Breakdown Shield</span>
+          <span class="text-farm-700 font-bold">Included</span>
+        </div>
+        <div class="p-2.5 rounded-xl border border-slate-200 bg-slate-50 flex items-center justify-between">
+          <span class="text-slate-700">Refundable Damage Escrow</span>
+          <span id="drawer-deposit" class="text-slate-800 font-bold">₹2,400</span>
+        </div>
+      </div>
+
+      <!-- Cost Breakdown in Drawer -->
+      <div class="p-4 rounded-2xl bg-farm-900 text-white space-y-2 text-xs">
+        <div class="flex justify-between text-farm-200">
+          <span>Duration</span>
+          <span id="drawer-days-count" class="font-bold text-white">5 Days</span>
+        </div>
+        <div class="flex justify-between text-farm-200">
+          <span>Tier Discount</span>
+          <span id="drawer-discount-pct" class="font-bold text-emerald-400">-10% Off</span>
+        </div>
+        <div class="flex justify-between pt-2 border-t border-farm-800 text-sm">
+          <span class="font-bold">Total Payable</span>
+          <span id="drawer-grand-total" class="font-black text-harvest-400 text-base">₹10,800</span>
+        </div>
+      </div>
+
+      <!-- Trust Notice -->
+      <div class="flex items-start gap-2.5 text-[11px] text-slate-500">
+        <i data-lucide="shield-check" class="w-4 h-4 text-farm-700 shrink-0 mt-0.5"></i>
+        <span>Payment is held safely in escrow until you inspect and accept the machine on your field.</span>
+      </div>
+
+    </div>
+
+    <!-- Drawer Footer / CTA -->
+    <div class="p-5 border-t border-slate-100 bg-slate-50">
+      <button onclick="confirmBookingFromDrawer()" class="w-full py-3 rounded-xl bg-farm-700 hover:bg-farm-800 text-white font-bold text-sm shadow-md transition active:scale-95 flex items-center justify-center gap-2">
+        <i data-lucide="check" class="w-4 h-4"></i>
+        <span>Confirm Booking & Reserve</span>
+      </button>
+    </div>
+
+  </aside>
+
+  <!-- ========================================== -->
+  <!-- MODAL 2: DIGITAL CONDITION CERTIFICATE     -->
+  <!-- ========================================== -->
+  <div id="cert-modal" class="fixed inset-0 bg-slate-950/70 backdrop-blur-md z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl border border-slate-200 animate-slide-up relative overflow-hidden">
+      
+      <!-- Seal Ribbon Background -->
+      <div class="absolute -right-12 -top-12 w-32 h-32 bg-farm-100 rounded-full flex items-end justify-start p-4">
+        <i data-lucide="award" class="w-12 h-12 text-farm-700 opacity-40"></i>
+      </div>
+
+      <div class="flex items-center justify-between pb-4 border-b border-slate-100 mb-4">
+        <div class="flex items-center gap-2">
+          <div class="w-8 h-8 rounded-lg bg-farm-700 text-white flex items-center justify-center">
+            <i data-lucide="check" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 class="text-sm font-bold text-slate-900">FarmShare Official Certificate</h3>
+            <span class="text-[10px] text-slate-400 font-mono" id="modal-cert-id">FSC-2026-9481</span>
+          </div>
+        </div>
+        <button onclick="closeCertificateModal()" class="p-1 rounded-lg text-slate-400 hover:text-slate-700">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Machine Card in Cert -->
+      <div class="text-center py-2">
+        <div class="inline-block px-4 py-1.5 rounded-full bg-emerald-100 text-emerald-800 text-sm font-black mb-2">
+          ★ CONDITION GRADE: <span id="modal-cert-grade">A+</span>
+        </div>
+        <h4 id="modal-cert-machinery" class="text-lg font-black text-slate-900">John Deere 5050D Tractor</h4>
+        <p class="text-xs text-slate-500 mt-1">Verified with 34-point Agricultural Computer Vision Inspection</p>
+      </div>
+
+      <!-- Inspection Radar Stats -->
+      <div class="grid grid-cols-2 gap-2 my-4 text-xs">
+        <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-100">
+          <span class="text-slate-500 block text-[10px]">Tire Tread Remaining</span>
+          <span id="modal-cert-tires" class="font-extrabold text-slate-900">92%</span>
+        </div>
+        <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-100">
+          <span class="text-slate-500 block text-[10px]">Hydraulics & Seals</span>
+          <span id="modal-cert-hyd" class="font-extrabold text-slate-900">98%</span>
+        </div>
+        <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-100">
+          <span class="text-slate-500 block text-[10px]">Engine Compression</span>
+          <span id="modal-cert-eng" class="font-extrabold text-slate-900">96%</span>
+        </div>
+        <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-100">
+          <span class="text-slate-500 block text-[10px]">Weld & Chassis Rigidity</span>
+          <span id="modal-cert-chassis" class="font-extrabold text-slate-900">94%</span>
+        </div>
+      </div>
+
+      <div class="p-3 bg-farm-50 rounded-xl border border-farm-100 text-xs text-farm-900 leading-relaxed mb-6">
+        <span class="font-bold">Inspector Cryptographic Hash:</span>
+        <span class="font-mono text-[10px] text-farm-700 block mt-0.5 truncate">0x9a83f47b2c901eef736b4d8129034af7bc12e45</span>
+      </div>
+
+      <!-- Action buttons -->
+      <div class="flex gap-2">
+        <button onclick="window.print()" class="flex-1 py-2.5 rounded-xl border border-slate-200 text-slate-700 font-bold text-xs hover:bg-slate-50 flex items-center justify-center gap-1.5">
+          <i data-lucide="printer" class="w-4 h-4"></i>
+          <span>Print Certificate</span>
+        </button>
+        <button onclick="closeCertificateModal()" class="flex-1 py-2.5 rounded-xl bg-farm-700 text-white font-bold text-xs hover:bg-farm-800">
+          Done
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Footer -->
+  <footer class="bg-slate-900 text-slate-400 py-12 border-t border-slate-800 text-xs">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 md:grid-cols-4 gap-8">
+      <div>
+        <div class="flex items-center gap-2 mb-3">
+          <div class="w-7 h-7 rounded-lg bg-farm-700 flex items-center justify-center text-white font-bold">
+            <i data-lucide="tractor" class="w-4 h-4"></i>
+          </div>
+          <span class="text-lg font-extrabold text-white">Farm<span class="text-harvest-500">Share</span></span>
+        </div>
+        <p class="text-slate-400 leading-relaxed">
+          Empowering farmers with collaborative machinery sharing, algorithmic seasonal pricing, and computer-vision verification.
+        </p>
+      </div>
+
+      <div>
+        <h4 class="text-white font-bold mb-3 uppercase tracking-wider text-[11px]">Core Features</h4>
+        <ul class="space-y-2">
+          <li><a href="#" onclick="navigateToTab('marketplace')" class="hover:text-white transition">Browse Rent & Sale</a></li>
+          <li><a href="#" onclick="navigateToTab('pricing')" class="hover:text-white transition">Dynamic Pricing Calculator</a></li>
+          <li><a href="#" onclick="navigateToTab('condition')" class="hover:text-white transition">AI Condition Verification</a></li>
+          <li><a href="#" onclick="navigateToTab('matchmaker')" class="hover:text-white transition">Smart Matchmaking Wizard</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h4 class="text-white font-bold mb-3 uppercase tracking-wider text-[11px]">Farmer Security & Escrow</h4>
+        <ul class="space-y-2">
+          <li class="flex items-center gap-1.5"><i data-lucide="check" class="w-3.5 h-3.5 text-farm-400"></i> ₹5,00,000 Machinery Shield</li>
+          <li class="flex items-center gap-1.5"><i data-lucide="check" class="w-3.5 h-3.5 text-farm-400"></i> Escrow Payment Guarantee</li>
+          <li class="flex items-center gap-1.5"><i data-lucide="check" class="w-3.5 h-3.5 text-farm-400"></i> 100% Verified Farmer IDs</li>
+        </ul>
+      </div>
+
+      <div>
+        <h4 class="text-white font-bold mb-3 uppercase tracking-wider text-[11px]">Kisan Support Helpline</h4>
+        <p class="text-slate-300 font-bold mb-1">Toll-Free: 1800-419-3276</p>
+        <p class="text-slate-400 text-[11px]">Available 6:00 AM – 9:00 PM daily in Hindi, Punjabi, and English.</p>
+        <div class="mt-4 flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          <span class="text-emerald-400 font-semibold text-[11px]">Local Hub Active (Karnal / Ludhiana)</span>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Application Logic Scripts -->
+  <script src="data.js"></script>
+  <script src="pricingEngine.js"></script>
+  <script src="conditionVerifier.js"></script>
+  <script src="matchmaker.js"></script>
+  <script src="app.js"></script>
+
+  <script>
+    // Initialize Lucide icons on DOM ready
+    document.addEventListener("DOMContentLoaded", () => {
+      if (window.lucide) lucide.createIcons();
+    });
+  </script>
+</body>
+</html>
+
